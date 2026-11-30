@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         api: [
             __DIR__ . '/../routes/Api/auth.php',
             __DIR__ . '/../routes/Api/profile.php',
+            __DIR__ . '/../routes/Api/candidate.php',
+            __DIR__ . '/../routes/Api/admin.php',
         ],
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',

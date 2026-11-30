@@ -31,6 +31,7 @@ class ProfileApiTest extends TestCase
             $table->string('profile_picture_path')->nullable();
             $table->string('password');
             $table->string('role');
+            $table->boolean('is_active')->default(true);
             $table->string('remembertoken')->nullable();
             $table->unsignedBigInteger('last_activity')->nullable();
             $table->timestamps();

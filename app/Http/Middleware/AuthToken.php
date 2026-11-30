@@ -65,6 +65,18 @@ class AuthToken
             return Response::error('Invalid authentication token.', 401);
         }
 
+        if (!$user->is_active) {
+            if ($token) {
+                $token->delete();
+            }
+
+            if ($rememberToken) {
+                $rememberToken->update(['remembertoken' => null]);
+            }
+
+            return Response::error('This account is suspended.', 403);
+        }
+
         Auth::setUser($user);
         $request->setUserResolver(fn() => $user);
         $request->attributes->set('current_token', $plainTextToken);

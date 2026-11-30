@@ -16,6 +16,7 @@ class RegistrationResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'role' => $this->role,
             // 'profile_picture_url' => $this->profile_picture_path
             //     ? Storage::disk('public')->url($this->profile_picture_path)
             //     : null,

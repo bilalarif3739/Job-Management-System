@@ -3,11 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\InvalidCredentialsException;
-use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\RegistrationResource;
-use App\Models\EmailInvitation;
 use App\Models\PasswordReset;
 use App\Models\User;
 use App\Services\RegistrationService;
@@ -57,6 +55,11 @@ class AuthController extends Controller
         if (!$user || !Hash::check($request->validated('password'), $user->password)) {
             throw new InvalidCredentialsException;
         }
+
+        if (!$user->is_active) {
+            return Response::error('This account is suspended.', 403);
+        }
+
         $user->update(['remembertoken' => null]);
 
         if ($request->boolean('is_remember')) {

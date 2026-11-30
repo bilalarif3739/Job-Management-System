@@ -5,12 +5,22 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable
 {
+    public const ROLE_CANDIDATE = 'candidate';
+    public const ROLE_EMPLOYER = 'employer';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLES = [
+        self::ROLE_CANDIDATE,
+        self::ROLE_EMPLOYER,
+        self::ROLE_ADMIN,
+    ];
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
@@ -32,6 +42,7 @@ class User extends Authenticatable
         'password_changed_at',
         'remembertoken',
         'last_activity',
+        'is_active',
     ];
 
     protected $hidden = [
@@ -44,7 +55,14 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'password_changed_at' => 'datetime',
+            'is_active' => 'boolean',
 
         ];
     }
+
+    public function candidateProfile(): HasOne
+    {
+        return $this->hasOne(CandidateProfile::class);
+    }
+
 }
