@@ -3,18 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\InvalidCredentialsException;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\InvitationRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
-use App\Http\Requests\UserProfilePicRequest;
 use App\Http\Resources\RegistrationResource;
-use App\Http\Resources\UserResource;
-use App\Models\Company;
-use App\Models\EmailInvitation;
 use App\Models\PasswordReset;
 use App\Models\User;
-use App\Models\UserRoles;
 use App\Services\RegistrationService;
 use App\Services\TokenService;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +16,6 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Response;
-use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
 {
@@ -66,6 +58,11 @@ class AuthController extends Controller
         if (!$user || !Hash::check($request->validated('password'), $user->password)) {
             throw new InvalidCredentialsException;
         }
+
+        if (!$user->is_active) {
+            return Response::error('This account is suspended.', 403);
+        }
+
         $user->update(['remembertoken' => null]);
 
         if ($request->boolean('is_remember')) {

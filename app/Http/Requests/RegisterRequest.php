@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
@@ -17,6 +19,12 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'regex:/^[\pL\s]+$/u'],
             'email' => ['required', 'email:rfc,dns', 'unique:users,email', 'regex:/^\S+$/u'],
+            'role' => [
+                'sometimes',
+                'required',
+                'string',
+                Rule::in([User::ROLE_CANDIDATE, User::ROLE_EMPLOYER]),
+            ],
             'password' => [
                 'required',
                 'string',
@@ -48,7 +56,7 @@ class RegisterRequest extends FormRequest
         if ($this->has('name')) {
             $this->merge([
                 // This removes leading/trailing spaces and replaces multiple spaces with a single space
-                'name' => preg_replace('/\s+/', ' ', trim($this->name)),
+                'name' => preg_replace('/\s+/', ' ', trim((string) $this->input('name'))),
 
 
             ]);
