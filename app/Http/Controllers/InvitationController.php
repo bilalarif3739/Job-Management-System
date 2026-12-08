@@ -14,11 +14,6 @@ use Illuminate\Support\Facades\Response;
 class InvitationController extends Controller
 {
 
-
-
-
-
-
     // **function for email sending when user is registering 
 
     public static function sendemail(User $user): string
@@ -56,12 +51,8 @@ class InvitationController extends Controller
 
     }
 
-
-
     public static function forgetpassword()
     {
-
-
 
         $validatedData = request()->validate([
             'email' => ['required', 'email:rfc,dns', 'regex:/^\S+$/u'],
@@ -69,7 +60,7 @@ class InvitationController extends Controller
             'email.email' => 'Please enter valid email address.',
             'email.regex' => 'The email address cannot contain any white spaces.',
         ]);
-        $user = \App\Models\User::where('email', $validatedData['email'])->first();
+        $user = User::where('email', $validatedData['email'])->first();
 
         if (!$user) {
             throw new InvalidCredentialsException('Email Address not Found');

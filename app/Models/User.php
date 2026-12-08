@@ -5,16 +5,20 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable
 {
     public const ROLE_CANDIDATE = 'candidate';
+
     public const ROLE_EMPLOYER = 'employer';
+
     public const ROLE_ADMIN = 'admin';
+
     public const ROLES = [
         self::ROLE_CANDIDATE,
         self::ROLE_EMPLOYER,
@@ -23,6 +27,8 @@ class User extends Authenticatable
 
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
+
+    public const STATUS_MODES = ['online', 'away', 'offline', 'dnd'];
 
     /**
      * The attributes that are mass assignable.
@@ -49,6 +55,7 @@ class User extends Authenticatable
         'password',
         'remembertoken',
     ];
+
     protected function casts(): array
     {
         return [
@@ -65,4 +72,28 @@ class User extends Authenticatable
         return $this->hasOne(CandidateProfile::class);
     }
 
+    public function company(): HasOne
+    {
+        return $this->hasOne(Company::class, 'owner_id');
+    }
+
+    public function jobs(): HasMany
+    {
+        return $this->hasMany(Job::class, 'employer_id');
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class, 'candidate_id');
+    }
+
+    public function savedJobs(): HasMany
+    {
+        return $this->hasMany(SavedJob::class, 'candidate_id');
+    }
+
+    public function jobReports(): HasMany
+    {
+        return $this->hasMany(JobReport::class, 'reporter_id');
+    }
 }

@@ -40,15 +40,15 @@ class AdminController extends Controller
             ->select(['id', 'name', 'email', 'role', 'is_active', 'created_at'])
             ->when(
                 $validated['search'] ?? null,
-                fn ($query, string $search) => $query->where(function ($query) use ($search): void {
-                    $query->where('name', 'like', '%'.$search.'%')
-                        ->orWhere('email', 'like', '%'.$search.'%');
+                fn($query, string $search) => $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
                 }),
             )
-            ->when($validated['role'] ?? null, fn ($query, string $role) => $query->where('role', $role))
+            ->when($validated['role'] ?? null, fn($query, string $role) => $query->where('role', $role))
             ->when(
                 isset($validated['is_active']),
-                fn ($query) => $query->where('is_active', $validated['is_active']),
+                fn($query) => $query->where('is_active', $validated['is_active']),
             )
             ->orderByDesc('created_at');
 
@@ -74,14 +74,14 @@ class AdminController extends Controller
         $user = User::query()->findOrFail($userId);
         $isActive = (bool) $validated['is_active'];
 
-        if (! $isActive && (string) $request->user()->getKey() === (string) $user->getKey()) {
+        if (!$isActive && (string) $request->user()->getKey() === (string) $user->getKey()) {
             return Response::error('You cannot suspend your own administrator account.', 422);
         }
 
         DB::transaction(function () use ($user, $isActive): void {
             $user->update(['is_active' => $isActive]);
 
-            if (! $isActive) {
+            if (!$isActive) {
                 UserToken::query()->where('user_id', $user->getKey())->delete();
                 $user->forceFill(['remembertoken' => null])->save();
             }
