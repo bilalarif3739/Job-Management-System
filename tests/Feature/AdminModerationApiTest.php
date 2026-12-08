@@ -62,10 +62,18 @@ class AdminModerationApiTest extends TestCase
         $candidate = $this->createUser('candidate@example.com', User::ROLE_CANDIDATE);
         $adminToken = $this->issueToken($admin);
         $employerToken = $this->issueToken($employer);
-        $company = $employer->company()->create([
-            'name' => 'Northwind Hiring',
-            'slug' => 'northwind-hiring',
-        ]);
+
+        $this->getJson('/api/admin/companies')->assertUnauthorized();
+        $this->withToken($employerToken)->getJson('/api/admin/companies')->assertForbidden();
+
+        $companyResponse = $this->withToken($employerToken)
+            ->putJson('/api/employer/company', [
+                'name' => 'Northwind Hiring',
+                'location' => 'Toronto',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.company.status', Company::STATUS_PENDING);
+        $company = Company::query()->findOrFail($companyResponse->json('data.company.id'));
         $category = Category::query()->create([
             'name' => 'Engineering',
             'slug' => 'engineering',
@@ -80,9 +88,6 @@ class AdminModerationApiTest extends TestCase
             'job_type' => 'full_time',
             'status' => Job::STATUS_PENDING,
         ]);
-
-        $this->getJson('/api/admin/companies')->assertUnauthorized();
-        $this->withToken($employerToken)->getJson('/api/admin/companies')->assertForbidden();
 
         $this->withToken($adminToken)
             ->getJson('/api/admin/companies?status=pending&search=Northwind')
