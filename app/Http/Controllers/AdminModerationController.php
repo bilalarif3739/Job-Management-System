@@ -31,15 +31,15 @@ class AdminModerationController extends Controller
             ->with('owner')
             ->when(
                 isset($validated['status']),
-                fn (Builder $query) => $query->where('status', $validated['status']),
+                fn(Builder $query) => $query->where('status', $validated['status']),
             )
             ->when(
                 $validated['search'] ?? null,
-                fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
-                    $query->where('name', 'like', '%'.$search.'%')
-                        ->orWhere('location', 'like', '%'.$search.'%')
-                        ->orWhereHas('owner', fn (Builder $owner) => $owner
-                            ->where('email', 'like', '%'.$search.'%'));
+                fn(Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
+                    $query->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('location', 'like', '%' . $search . '%')
+                        ->orWhereHas('owner', fn(Builder $owner) => $owner
+                            ->where('email', 'like', '%' . $search . '%'));
                 }),
             )
             ->latest()
@@ -89,16 +89,16 @@ class AdminModerationController extends Controller
             ->withCount('reports')
             ->when(
                 isset($validated['status']),
-                fn (Builder $query) => $query->where('status', $validated['status']),
+                fn(Builder $query) => $query->where('status', $validated['status']),
             )
             ->when(
                 $validated['search'] ?? null,
-                fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
-                    $query->where('title', 'like', '%'.$search.'%')
-                        ->orWhereHas('company', fn (Builder $company) => $company
-                            ->where('name', 'like', '%'.$search.'%'))
-                        ->orWhereHas('employer', fn (Builder $employer) => $employer
-                            ->where('email', 'like', '%'.$search.'%'));
+                fn(Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
+                    $query->where('title', 'like', '%' . $search . '%')
+                        ->orWhereHas('company', fn(Builder $company) => $company
+                            ->where('name', 'like', '%' . $search . '%'))
+                        ->orWhereHas('employer', fn(Builder $employer) => $employer
+                            ->where('email', 'like', '%' . $search . '%'));
                 }),
             )
             ->latest()
@@ -123,14 +123,14 @@ class AdminModerationController extends Controller
 
         if (
             $validated['status'] === Job::STATUS_APPROVED
-            && (! $job->company || $job->company->status !== Company::STATUS_APPROVED)
+            && (!$job->company || $job->company->status !== Company::STATUS_APPROVED)
         ) {
             return Response::error('The Employer company must be approved before approving this job.', 409);
         }
 
         if (
             $validated['status'] === Job::STATUS_APPROVED
-            && (! $job->category || ! $job->category->is_active)
+            && (!$job->category || !$job->category->is_active)
         ) {
             return Response::error('The job category must be active before approving this job.', 409);
         }
@@ -167,7 +167,7 @@ class AdminModerationController extends Controller
 
         $reports = JobReport::query()
             ->with([
-                'job' => fn ($query) => $query->withTrashed()->with([
+                'job' => fn($query) => $query->withTrashed()->with([
                     'category',
                     'company.owner',
                     'employer',
@@ -177,14 +177,14 @@ class AdminModerationController extends Controller
             ])
             ->when(
                 isset($validated['status']),
-                fn (Builder $query) => $query->where('status', $validated['status']),
+                fn(Builder $query) => $query->where('status', $validated['status']),
             )
             ->when(
                 $validated['search'] ?? null,
-                fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
-                    $query->where('reason', 'like', '%'.$search.'%')
-                        ->orWhereHas('job', fn (Builder $job) => $job
-                            ->where('title', 'like', '%'.$search.'%'));
+                fn(Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
+                    $query->where('reason', 'like', '%' . $search . '%')
+                        ->orWhereHas('job', fn(Builder $job) => $job
+                            ->where('title', 'like', '%' . $search . '%'));
                 }),
             )
             ->latest()
@@ -231,7 +231,7 @@ class AdminModerationController extends Controller
 
         return Response::success('Job report status updated successfully.', [
             'report' => new AdminJobReportResource($report->fresh([
-                'job' => fn ($query) => $query->withTrashed()->with([
+                'job' => fn($query) => $query->withTrashed()->with([
                     'category',
                     'company.owner',
                     'employer',

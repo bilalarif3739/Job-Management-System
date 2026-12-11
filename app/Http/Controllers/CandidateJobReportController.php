@@ -16,7 +16,7 @@ class CandidateJobReportController extends Controller
         $reports = $request->user()
             ->jobReports()
             ->with([
-                'job' => fn ($query) => $query->withTrashed()->with(['category', 'company']),
+                'job' => fn($query) => $query->withTrashed()->with(['category', 'company']),
             ])
             ->latest()
             ->paginate(20);
@@ -47,7 +47,7 @@ class CandidateJobReportController extends Controller
             'status' => JobReport::STATUS_PENDING,
         ]);
         $report->load([
-            'job' => fn ($query) => $query->withTrashed()->with(['category', 'company']),
+            'job' => fn($query) => $query->withTrashed()->with(['category', 'company']),
         ]);
 
         return Response::success('Job report submitted successfully.', [

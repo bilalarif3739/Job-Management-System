@@ -28,8 +28,6 @@ class EmailService
         return $token;
     }
 
-
-
     public static function createpass(User $user): string
     {
         $token = bin2hex(random_bytes(32));

@@ -23,7 +23,7 @@ class CandidateProfileController extends Controller
 
     public function update(Request $request): JsonResponse
     {
-        if (! $request->hasAny(['headline', 'summary', 'phone', 'location', 'skills', 'experience'])) {
+        if (!$request->hasAny(['headline', 'summary', 'phone', 'location', 'skills', 'experience'])) {
             return Response::error('Provide at least one candidate profile field to update.', 422);
         }
 

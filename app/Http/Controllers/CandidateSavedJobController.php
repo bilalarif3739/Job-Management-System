@@ -15,7 +15,7 @@ class CandidateSavedJobController extends Controller
     {
         $savedJobs = $request->user()
             ->savedJobs()
-            ->whereHas('job', fn (Builder $query) => $query->publiclyVisible())
+            ->whereHas('job', fn(Builder $query) => $query->publiclyVisible())
             ->with(['job.category', 'job.company'])
             ->latest()
             ->paginate(20);
@@ -42,7 +42,7 @@ class CandidateSavedJobController extends Controller
             'job_id' => $job->getKey(),
         ]);
 
-        if (! $savedJob->wasRecentlyCreated) {
+        if (!$savedJob->wasRecentlyCreated) {
             return Response::error('This job is already saved.', 409);
         }
 

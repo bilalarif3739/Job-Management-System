@@ -39,11 +39,11 @@ class EmployerCompanyController extends Controller
             'location' => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
 
-        $slug = $company && ! \array_key_exists('name', $validated)
+        $slug = $company && !\array_key_exists('name', $validated)
             ? $company->slug
             : $this->uniqueSlug($validated['name'], $company);
 
-        if (! $company) {
+        if (!$company) {
             $company = new Company([
                 'owner_id' => $request->user()->getKey(),
                 'status' => Company::STATUS_PENDING,
@@ -66,14 +66,14 @@ class EmployerCompanyController extends Controller
         ]);
 
         $company = $request->user()->company;
-        if (! $company) {
+        if (!$company) {
             return Response::error('Create the company profile before uploading a logo.', 409);
         }
 
         $file = $validated['logo'];
         $newPath = $file->storePublicly('company-logos', 'public');
 
-        if (! \is_string($newPath) || $newPath === '') {
+        if (!\is_string($newPath) || $newPath === '') {
             Log::error('Unable to store a company logo.', ['company_id' => $company->getKey()]);
 
             return Response::error('Unable to save the company logo.', 500);
@@ -82,7 +82,7 @@ class EmployerCompanyController extends Controller
         $oldPath = $company->logo_path;
         $company->update(['logo_path' => $newPath]);
 
-        if ($oldPath && $oldPath !== $newPath && ! Storage::disk('public')->delete($oldPath)) {
+        if ($oldPath && $oldPath !== $newPath && !Storage::disk('public')->delete($oldPath)) {
             Log::warning('Unable to remove a replaced company logo.', [
                 'company_id' => $company->getKey(),
                 'path' => $oldPath,
@@ -97,14 +97,14 @@ class EmployerCompanyController extends Controller
     public function deleteLogo(Request $request): JsonResponse
     {
         $company = $request->user()->company;
-        if (! $company) {
+        if (!$company) {
             return Response::error('Company profile not found.', 404);
         }
 
         $oldPath = $company->logo_path;
         if (
             $oldPath && Storage::disk('public')->exists($oldPath)
-            && ! Storage::disk('public')->delete($oldPath)
+            && !Storage::disk('public')->delete($oldPath)
         ) {
             Log::error('Unable to remove a company logo.', ['company_id' => $company->getKey()]);
 
@@ -127,10 +127,10 @@ class EmployerCompanyController extends Controller
         while (
             Company::withTrashed()
                 ->where('slug', $slug)
-                ->when($company, fn ($query) => $query->whereKeyNot($company->getKey()))
+                ->when($company, fn($query) => $query->whereKeyNot($company->getKey()))
                 ->exists()
         ) {
-            $slug = $baseSlug.'-'.$suffix++;
+            $slug = $baseSlug . '-' . $suffix++;
         }
 
         return $slug;

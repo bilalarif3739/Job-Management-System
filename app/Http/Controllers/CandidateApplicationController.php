@@ -20,7 +20,7 @@ class CandidateApplicationController extends Controller
         $applications = $request->user()
             ->applications()
             ->with([
-                'job' => fn ($query) => $query->withTrashed()->with(['category', 'company']),
+                'job' => fn($query) => $query->withTrashed()->with(['category', 'company']),
                 'resume',
                 'statusHistory.changedBy',
             ])
@@ -79,12 +79,12 @@ class CandidateApplicationController extends Controller
             return $application;
         });
 
-        if (! $application->wasRecentlyCreated) {
+        if (!$application->wasRecentlyCreated) {
             return Response::error('You have already applied to this job.', 409);
         }
 
         $application->load([
-            'job' => fn ($query) => $query->withTrashed()->with(['category', 'company']),
+            'job' => fn($query) => $query->withTrashed()->with(['category', 'company']),
             'resume',
             'statusHistory.changedBy',
         ]);
@@ -99,7 +99,7 @@ class CandidateApplicationController extends Controller
         $application = $request->user()
             ->applications()
             ->with([
-                'job' => fn ($query) => $query->withTrashed()->with(['category', 'company']),
+                'job' => fn($query) => $query->withTrashed()->with(['category', 'company']),
                 'resume',
                 'statusHistory.changedBy',
             ])
@@ -118,13 +118,13 @@ class CandidateApplicationController extends Controller
             }
 
             return CandidateResume::query()
-                ->whereHas('candidateProfile', fn (Builder $query) => $query
+                ->whereHas('candidateProfile', fn(Builder $query) => $query
                     ->where('user_id', $request->user()->getKey()))
                 ->findOrFail($validated['resume_id']);
         }
 
         $profile = $request->user()->candidateProfile;
-        if (! $profile) {
+        if (!$profile) {
             return null;
         }
 

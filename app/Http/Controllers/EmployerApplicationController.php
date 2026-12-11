@@ -28,7 +28,7 @@ class EmployerApplicationController extends Controller
             ->with($this->applicationRelations())
             ->when(
                 isset($validated['status']),
-                fn (Builder $query) => $query->where('status', $validated['status']),
+                fn(Builder $query) => $query->where('status', $validated['status']),
             )
             ->latest()
             ->paginate($validated['per_page'] ?? 20);
@@ -56,12 +56,12 @@ class EmployerApplicationController extends Controller
     public function downloadResume(Request $request, int $applicationId): BinaryFileResponse|JsonResponse
     {
         $application = $this->ownedApplication($request, $applicationId, ['resume']);
-        if (! $application->resume) {
+        if (!$application->resume) {
             return Response::error('This application has no CV attached.', 404);
         }
 
         $disk = Storage::disk('local');
-        if (! $disk->exists($application->resume->file_path)) {
+        if (!$disk->exists($application->resume->file_path)) {
             return Response::error('The requested CV file is not available.', 404);
         }
 
@@ -83,13 +83,13 @@ class EmployerApplicationController extends Controller
             /** @var Application $application */
             $application = Application::query()
                 ->whereKey($applicationId)
-                ->whereHas('job', fn (Builder $query) => $query
+                ->whereHas('job', fn(Builder $query) => $query
                     ->where('employer_id', $request->user()->getKey()))
                 ->with(['candidate', 'job'])
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (! \in_array($newStatus, $this->allowedNextStatuses($application->status), true)) {
+            if (!\in_array($newStatus, $this->allowedNextStatuses($application->status), true)) {
                 return ['updated' => false, 'current_status' => $application->status];
             }
 
@@ -111,9 +111,9 @@ class EmployerApplicationController extends Controller
             return ['updated' => true, 'current_status' => $previousStatus];
         });
 
-        if (! $transition['updated']) {
+        if (!$transition['updated']) {
             return Response::error(
-                'This application cannot transition from '.$transition['current_status'].' to '.$newStatus.'.',
+                'This application cannot transition from ' . $transition['current_status'] . ' to ' . $newStatus . '.',
                 409,
             );
         }
@@ -129,7 +129,7 @@ class EmployerApplicationController extends Controller
     {
         return Application::query()
             ->whereKey($applicationId)
-            ->whereHas('job', fn (Builder $query) => $query
+            ->whereHas('job', fn(Builder $query) => $query
                 ->where('employer_id', $request->user()->getKey()))
             ->with($relations ?: $this->applicationRelations())
             ->firstOrFail();

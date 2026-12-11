@@ -54,7 +54,7 @@ class CategoryController extends Controller
 
     public function update(Request $request, int $categoryId): JsonResponse
     {
-        if (! $request->hasAny(['name', 'is_active'])) {
+        if (!$request->hasAny(['name', 'is_active'])) {
             return Response::error('Provide a category name or active status to update.', 422);
         }
 
@@ -83,10 +83,10 @@ class CategoryController extends Controller
         while (
             Category::withTrashed()
                 ->where('slug', $slug)
-                ->when($category, fn ($query) => $query->whereKeyNot($category->getKey()))
+                ->when($category, fn($query) => $query->whereKeyNot($category->getKey()))
                 ->exists()
         ) {
-            $slug = $baseSlug.'-'.$suffix++;
+            $slug = $baseSlug . '-' . $suffix++;
         }
 
         return $slug;

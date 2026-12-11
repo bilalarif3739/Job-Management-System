@@ -40,13 +40,13 @@ class CandidateResumeController extends Controller
         $file = $validated['file'];
         $path = $file->store('candidate-resumes', 'local');
 
-        if (! \is_string($path) || $path === '') {
+        if (!\is_string($path) || $path === '') {
             Log::error('Unable to store a candidate resume.', ['user_id' => $request->user()->getKey()]);
 
             return Response::error('Unable to save the CV.', 500);
         }
 
-        $makePrimary = $validated['is_primary'] ?? ! $profile->resumes()->exists();
+        $makePrimary = $validated['is_primary'] ?? !$profile->resumes()->exists();
         $resume = DB::transaction(function () use ($profile, $file, $path, $makePrimary): CandidateResume {
             if ($makePrimary) {
                 $profile->resumes()->update(['is_primary' => false]);
@@ -77,7 +77,7 @@ class CandidateResumeController extends Controller
         $oldPath = $resume->file_path;
         $newPath = $file->store('candidate-resumes', 'local');
 
-        if (! \is_string($newPath) || $newPath === '') {
+        if (!\is_string($newPath) || $newPath === '') {
             Log::error('Unable to replace a candidate resume.', [
                 'user_id' => $request->user()->getKey(),
                 'resume_id' => $resumeId,
@@ -94,7 +94,7 @@ class CandidateResumeController extends Controller
         ]);
 
         $disk = Storage::disk('local');
-        if ($disk->exists($oldPath) && ! $disk->delete($oldPath)) {
+        if ($disk->exists($oldPath) && !$disk->delete($oldPath)) {
             Log::error('Unable to remove the replaced candidate resume.', [
                 'user_id' => $request->user()->getKey(),
                 'resume_id' => $resumeId,
@@ -112,7 +112,7 @@ class CandidateResumeController extends Controller
     {
         $resume = $this->ownedResume($request->user(), $resumeId);
 
-        if (! Storage::disk('local')->exists($resume->file_path)) {
+        if (!Storage::disk('local')->exists($resume->file_path)) {
             return Response::error('The requested CV file is not available.', 404);
         }
 
@@ -145,7 +145,7 @@ class CandidateResumeController extends Controller
         $resume = $this->ownedResume($request->user(), $resumeId);
 
         $disk = Storage::disk('local');
-        if ($disk->exists($resume->file_path) && ! $disk->delete($resume->file_path)) {
+        if ($disk->exists($resume->file_path) && !$disk->delete($resume->file_path)) {
             Log::error('Unable to remove a candidate resume.', [
                 'user_id' => $request->user()->getKey(),
                 'resume_id' => $resumeId,
@@ -182,7 +182,7 @@ class CandidateResumeController extends Controller
             'file',
             'mimes:pdf',
             'mimetypes:application/pdf',
-            'max:'.$maximumKilobytes,
+            'max:' . $maximumKilobytes,
         ];
     }
 
@@ -194,7 +194,7 @@ class CandidateResumeController extends Controller
     private function ownedResume(User $user, int $resumeId): CandidateResume
     {
         return CandidateResume::query()
-            ->whereHas('candidateProfile', fn ($query) => $query->where('user_id', $user->getKey()))
+            ->whereHas('candidateProfile', fn($query) => $query->where('user_id', $user->getKey()))
             ->findOrFail($resumeId);
     }
 
